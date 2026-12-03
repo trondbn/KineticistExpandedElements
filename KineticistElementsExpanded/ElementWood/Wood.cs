@@ -849,8 +849,6 @@ namespace KineticistElementsExpanded.ElementWood
             return ability;
         }
 
-        //impale DarkCodex
-
         #endregion
 
         public static void CreateWoodBlastAbility(params BlueprintAbility[] variants)
@@ -905,6 +903,63 @@ namespace KineticistElementsExpanded.ElementWood
         #endregion
 
         #region Composite Blasts
+
+        internal static void CreateDarkCodexImpaleVariants()
+        {
+            var infusion = Tree.Impale.Feature.Get();
+            if (infusion == null)
+                return;
+
+            var prerequisite = infusion.GetComponent<PrerequisiteFeaturesFromList>();
+            if (prerequisite == null)
+                throw new InvalidOperationException("DarkCodex Impale is missing its blast prerequisites.");
+
+            infusion.m_Description = (infusion.Description +
+                "\nAdditional associated blasts: wood, verdant, autumn, spring, summer, winter.").CreateString();
+
+            CreateImpaleVariant(infusion, Tree.Wood, "Wood", "bc342abaeaaa4866b0f1e746a172592d", false);
+            CreateImpaleVariant(infusion, Tree.Composite_Verdant, "Verdant", "8876668f3ea94cb9a9cf6fa3fa7f8846", true, DamageEnergyType.PositiveEnergy);
+            CreateImpaleVariant(infusion, Tree.Composite_Autumn, "Autumn", "19a6971d4d494265b1b8416cb1e04bb9", true);
+            CreateImpaleVariant(infusion, Tree.Composite_Spring, "Spring", "8271f6573c8648fe9f07b95b1df606e4", true);
+            CreateImpaleVariant(infusion, Tree.Composite_Summer, "Summer", "0c313c7a610a452ebd7f96907cf20db8", true, DamageEnergyType.Fire);
+            CreateImpaleVariant(infusion, Tree.Composite_Winter, "Winter", "b7a8c61a99a445408990dd18c0c94b54", true, DamageEnergyType.Cold);
+            Helper.AppendAndReplace(ref prerequisite.m_Features, Tree.Wood.BlastFeature, Tree.Composite_Verdant.BlastFeature,
+                Tree.Composite_Autumn.BlastFeature, Tree.Composite_Spring.BlastFeature, Tree.Composite_Summer.BlastFeature, Tree.Composite_Winter.BlastFeature);
+        }
+
+        private static void CreateImpaleVariant(BlueprintFeature infusion, KineticistTree.Element element, string name,
+            string guid, bool composite, DamageEnergyType energy = (DamageEnergyType)255)
+        {
+            bool mixed = energy != (DamageEnergyType)255;
+            var dice = Helper.CreateContextDiceValue(DiceType.D6, AbilityRankType.DamageDice, AbilityRankType.DamageBonus);
+            var physical = Helper.CreateContextActionDealDamage(
+                PhysicalDamageForm.Bludgeoning | PhysicalDamageForm.Piercing | PhysicalDamageForm.Slashing,
+                dice, isAoE: true, halfIfSaved: true, alreadyHalved: mixed,
+                sharedValue: AbilitySharedValue.DurationSecond, writeShare: mixed);
+            var damage = new List<ContextAction> { physical };
+            if (mixed)
+                damage.Add(Helper.CreateContextActionDealDamage(energy, dice, isAoE: true, halfIfSaved: true,
+                    alreadyHalved: true, sharedValue: AbilitySharedValue.DurationSecond, readShare: true));
+
+            var run = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, ifFalse: damage.ToArray());
+            var burn = Kineticist.Blast.BurnCost(run.Actions, infusion: 2, blast: composite ? 2 : 0);
+            run.Actions.InjectCondition(new ContextConditionAttackRoll(
+                Helper.ToRef<BlueprintItemWeaponReference>("65951e1195848844b8ab8f46d942f6e8")));
+
+            Helper.ForceOverwriteGuid(guid);
+            var ability = Helper.CreateBlueprintAbility("Impale" + name + "BlastAbility",
+                infusion.m_DisplayName, infusion.m_Description, infusion.Icon, AbilityType.SpellLike,
+                UnitCommand.CommandType.Standard, AbilityRange.Close)
+                .SetComponents(run, Kineticist.Blast.RankConfigDice(twice: composite && !mixed),
+                    Kineticist.Blast.RankConfigBonus(), Kineticist.Blast.DCForceDex(), burn,
+                    Kineticist.Blast.RequiredFeat(infusion),
+                    Kineticist.Blast.Projectile(Resource.Projectile.Vinetrap00_Projectile_1, true, AbilityProjectileType.Line, 30, 5),
+                    Kineticist.Blast.Sfx(AbilitySpawnFxTime.OnPrecastStart, Resource.Sfx.PreStart_Earth),
+                    Kineticist.Blast.Sfx(AbilitySpawnFxTime.OnStart, Resource.Sfx.Start_Earth))
+                .TargetPoint(CastAnimationStyle.Kineticist);
+            ability.SpellResistance = false;
+            Helper.AddToAbilityVariants(element.BaseAbility.Get(), ability);
+        }
 
         private static void CreateCompositeBlasts()
         {

@@ -8,6 +8,7 @@ using KineticistElementsExpanded.ElementAether;
 using KineticistElementsExpanded.ElementWood;
 using Void = KineticistElementsExpanded.ElementVoid.Void;
 using KineticistElementsExpanded.ElementGeneral;
+using KineticistElementsExpanded.KineticLib;
 using Kingmaker;
 using System.Linq;
 using System.Diagnostics;
@@ -146,10 +147,23 @@ namespace KineticistElementsExpanded
     }
 
     [HarmonyPatch(typeof(StartGameLoader), "LoadAllJson")]
+    static class StartGameLoader_PrepareKineticistTree
+    {
+        // DarkCodex snapshots the shared tree during its normal-priority postfix.
+        [HarmonyPriority(Priority.First)]
+        static void Postfix()
+        {
+            StartGameLoader_LoadAllJson.LoadSafe(DarkCodexCompatibility.PrepareSharedTree);
+        }
+    }
+
+    [HarmonyPatch(typeof(StartGameLoader), "LoadAllJson")]
     static class StartGameLoader_LoadAllJson
     {
         private static bool Run = false;
 
+        // Run after DarkCodex creates its optional features, but before its late integration.
+        [HarmonyPriority(Priority.Low)]
         static void Postfix()
         {
             if (Run) return; Run = true;
@@ -168,6 +182,7 @@ namespace KineticistElementsExpanded
             LoadSafe(Aether.Configure);
             LoadSafe(Void.Configure);
             LoadSafe(Wood.Configure);
+            LoadSafe(Wood.CreateDarkCodexImpaleVariants);
             LoadSafe(General.Configure);
 
             Main.Print("Finished loading Kineticist Elements Expanded");

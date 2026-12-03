@@ -75,7 +75,7 @@ Thank you!!
 | Wood | Element Choice | The main wood element, adds selections for base kineticist (and archetypes) and kinetic knight | Done |
 | Wood | Basic Selection | Negative and Gravity Blast - Including most vanilla infusions and kinetic blade | Done |
 | Wood | Deadly Earth | Vanilla Infusion for the Wood element | Done |
-| Wood | Impale | Dark Codex Infusion for Wood and Composites | Not Done |
+| Wood | Impale | Dark Codex Infusion for Wood and Composites | Done |
 | Wood | Composites | Verdant, Autumn, Spring, Summer, Winter | Done |
 | Wood | Positive Admixture | Composite Blast (Special) - Modifies any energy simple blast to be half positive energy | Done |
 | Wood | Flesh of Wood | Elemental Defense - Provides the kineticist
@@ -95,11 +95,15 @@ Thank you!!
 This mod should be compatible with most other mods, as it only adds options to character choices.
 Some mods might not integrate perfectly, but they should work together properly
 
+DarkCodex's universal kineticist infusions and wild talents recognize the expanded
+blasts. Its optional Impale infusion also supports Wood and its composite blasts.
+
 If you notice any issues, please contact me or open up an issue on this repository
 
 ## Changelog
 ### v3.3.3 (unofficial)
 - Fixed Force Ward scaling and regeneration.
+- Improved DarkCodex compatibility for expanded blasts and added Wood Impale.
 
 ### v3.3.2 for v2.5.0y
 - Updated for game version

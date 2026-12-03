@@ -157,18 +157,12 @@ namespace KineticistElementsExpanded.KineticLib
             //Helper.AppendAndReplace(ref hasFact.m_Facts, elements.Select(s => AnyRef.Get(s.Blade.Buff).To<BlueprintUnitFactReference>()).ToList());
         }
 
-        // Trys to add a list of features (refs) to Dark Codex's Extra Wild Talent feat, if it's installed
+        // Adds features to DarkCodex's Extra Wild Talent feat when it is available.
         public static void TryDarkCodexAddExtraWildTalent(params BlueprintFeatureReference[] feat_ref)
         {
-            try
-            {
-                var extra_wild = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("bd287f6d1c5247da9b81761cab64021c"); // DarkCodex's ExtraWildTalentFeat
+            var extra_wild = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>("bd287f6d1c5247da9b81761cab64021c"); // DarkCodex's ExtraWildTalentFeat
+            if (extra_wild != null)
                 Helper.AppendAndReplace(ref extra_wild.m_AllFeatures, feat_ref);
-            }
-            catch (Exception ex)
-            {
-                Helper.PrintNotification($"Dark Codex not installed: {ex.Message}");
-            }
         }
 
         // Adds a list of features (refs) to the Wild Talent Selection of the kineticist class
