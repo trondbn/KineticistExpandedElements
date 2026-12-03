@@ -36,6 +36,7 @@ using static Kingmaker.UnitLogic.FactLogic.AddMechanicsFeature;
 using static Kingmaker.UnitLogic.Mechanics.Properties.BlueprintUnitProperty;
 using static Kingmaker.Visual.Animation.Kingmaker.Actions.UnitAnimationActionCastSpell;
 using BlueprintCore.Utils;
+using System;
 using System.Linq;
 using Steamworks;
 using static Kingmaker.Blueprints.Classes.BlueprintProgression;
@@ -370,6 +371,7 @@ namespace KineticistElementsExpanded.ElementAether
             var extended = CreateTelekineticBlastVariant_extended();
             var spindle = CreateTelekineticBlastVariant_spindle();
             var wall = CreateTelekineticBlastVariant_wall();
+            var fragmentation = CreateTelekineticBlastVariant_fragmentation();
             //var blade = CreateTelekineticBlastVariant_blade();
             var blade = Kineticist.Blade.CreateKineticBlade(Tree, "Aether", "Telekinetic",
                 false, "19d9b36b62efe1448b00630ec53db58c", Resource.Projectile.WindProjectile00,
@@ -380,7 +382,7 @@ namespace KineticistElementsExpanded.ElementAether
             var many = CreateTelekineticBlastVariant_many();
             //var exploding = CreateTelekineticBlastVariant_exploding();
             // Ability
-            CreateTelekineticBlastAbility(standard, /*exploding,*/ many, foeThrow, extended, spindle, wall, blade);
+            CreateTelekineticBlastAbility(standard, /*exploding,*/ many, foeThrow, extended, spindle, wall, fragmentation, blade);
             // Feature
             CreateTelekineticBlastFeature();
             // Progression
@@ -389,6 +391,28 @@ namespace KineticistElementsExpanded.ElementAether
         }
         
         #region Blast Variants
+
+        private static BlueprintAbility CreateTelekineticBlastVariant_fragmentation()
+        {
+            var infusion = Tree.Fragmentation.Feature.Get();
+            var earthFragmentation = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("d859e796f6177cf449679c677076c577");
+            if (infusion == null || earthFragmentation == null)
+                throw new InvalidOperationException("The Fragmentation infusion or its Earth Blast variant is missing.");
+
+            var prerequisite = infusion.GetComponents<PrerequisiteFeaturesFromList>()
+                .SingleOrDefault(component => component.m_Features != null &&
+                    component.m_Features.Any(feature => feature.deserializedGuid == Tree.Earth.BlastFeature.deserializedGuid));
+            if (prerequisite == null)
+                throw new InvalidOperationException("The Fragmentation blast prerequisites are missing.");
+
+            Helper.ForceOverwriteGuid("8cefb932c7dc485c9d7f4bb21036c924");
+            var ability = earthFragmentation.Clone("FragmentationTelekineticBlastAbility");
+            infusion.m_Description = (infusion.Description + "\nAdditional associated blast: telekinetic.").CreateString();
+            ability.m_Description = infusion.m_Description;
+            Helper.AppendAndReplace(ref prerequisite.m_Features, Tree.Telekinetic.BlastFeature);
+            Tree.Fragmentation.Variants.Add(ability.ToRef());
+            return ability;
+        }
 
         private static BlueprintAbility CreateTelekineticBlastVariant_base()
         {

@@ -43,6 +43,7 @@ Thank you!!
 | Aether | Element Choice | The main aether element, adds selections for base kineticist (and archetypes) and kinetic knight | Done |
 | Aether | Basic Blast and Composite | Telekinetic and Force Blast - Including all vanilla infusions and Kinetic Blade | Done |
 | Aether | Foe Throw | Infusion for Telekinetic Blast - Allows the kineticst to lift an enemy and throw them at another enemy | Done |
+| Aether | Fragmentation | Vanilla form infusion for Telekinetic Blast | Done |
 | Aether | Many Throw | Infusion for the Telekinetic Blast - Allows the kineticist to lift a multitude of objects and throw them at an equal number of targets | Done |
 | Aether | Disintegrating Infusion | Infusion for Force Blast - Functions similarly to the disintegration spell | Done |
 | Aether | Force Hook Infusion | Infusion for Force Blast - Allows the kineticist to drag themself to the target of their kinetic blast | Done |
