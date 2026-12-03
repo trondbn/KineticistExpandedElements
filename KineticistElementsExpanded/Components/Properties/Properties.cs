@@ -55,7 +55,8 @@ namespace KineticistElementsExpanded.Components.Properties
         {
             int level = unit.Progression.GetClassLevel(ClassRef);
             int burnUses = Math.Max(0, unit.Progression.Features.GetRank(Feature) - 1);
-            return level + (level / 2) * burnUses;
+            int conMod = Math.Max(1, unit.Stats.Constitution.Bonus);
+            return ((level + (level * burnUses)) * conMod) / 2;
         }
     }
 }

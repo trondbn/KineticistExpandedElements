@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using Kingmaker;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Controllers.Units;
 using Kingmaker.Designers.Mechanics.Buffs;
@@ -42,27 +41,12 @@ namespace KineticistElementsExpanded.Components
                 Owner.Stats.TemporaryHitPoints.RemoveModifiersFrom(Runtime);
         }
 
-        // Regeneration is based on elapsed game time rather than counted rounds: the game does not
-        // tick rounds on the global map, while resting, or when time is skipped (travel, cutscenes),
-        // so a round counter left the ward stuck at whatever it had been damaged down to.
+        // The ward refills completely every round. The game does not tick rounds on the global map,
+        // while resting, or when time is skipped, but the first tick back in an area refills it anyway.
+        // ForceWardRegenClock and its data are unused here but kept on the blueprint for save compatibility.
         public void OnNewRound()
         {
-            var clock = Fact.GetComponentWithRuntime<ForceWardRegenClock>().GetData<RegenTempHpPerMinuteData>();
-            TimeSpan now = Game.Instance.TimeController.GameTime;
-            if (clock.LastRegenTime == TimeSpan.Zero || now < clock.LastRegenTime)
-            {
-                clock.LastRegenTime = now;
-                return;
-            }
-
-            long minutes = (long)(now - clock.LastRegenTime).TotalMinutes;
-            if (minutes < 1)
-                return;
-
-            clock.LastRegenTime += TimeSpan.FromMinutes(minutes);
-            int burnUses = Math.Max(0, Owner.Progression.Features.GetRank(m_Feature) - 1);
-            long regeneration = minutes * (1 + burnUses / 2);
-            UpdateWard((int)Math.Min(regeneration, int.MaxValue / 2));
+            UpdateWard(m_MaxHpGetter.GetValue(Owner) / 2);
         }
 
         public void HandleUnitGainLevel()
