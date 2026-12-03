@@ -246,31 +246,23 @@ namespace KineticistElementsExpanded.ElementAether
 
             #region Effect Feature
 
-            var effect_feature = Helper.CreateBlueprintFeature("ForceWardEffectFeature", icon: icon, group: FeatureGroup.None);
+            // Named so the character sheet's temporary HP breakdown labels the ward as Force Ward.
+            var effect_feature = Helper.CreateBlueprintFeature("ForceWardEffectFeature", LocalizationTool.GetString("Aether.Defense"),
+                LocalizationTool.GetString("Aether.Defense.Description"), icon, FeatureGroup.None);
             effect_feature.HideInUI = true;
 
-            var feature_value_getter = new FeatureRankPlusBonusGetter()
-            {
-                Feature = effect_feature.ToRef(),
-                bonus = 1
-            };
-            var classlvl_value_getter = new ClassLevelGetter()
+            var max_hp_getter = new ForceWardMaxHpGetter()
             {
                 ClassRef = Tree.Class,
-                Settings = new Kingmaker.UnitLogic.Mechanics.Properties.PropertySettings()
-                {
-                    m_Progression = Kingmaker.UnitLogic.Mechanics.Properties.PropertySettings.Progression.Div2,
-                    m_LimitType = Kingmaker.UnitLogic.Mechanics.Properties.PropertySettings.LimitType.None
-                }
+                Feature = effect_feature.ToRef()
             };
             var temp_hp_progression = Helper.CreateBlueprintUnitProperty("ForceWardHPProperty")
                 .SetComponents
                 (
-                feature_value_getter,
-                classlvl_value_getter
+                max_hp_getter
                 );
-            temp_hp_progression.OperationOnComponents = MathOperation.Multiply;
-            temp_hp_progression.BaseValue = 1;
+            temp_hp_progression.OperationOnComponents = MathOperation.Sum;
+            temp_hp_progression.BaseValue = 0;
 
             var calculateShared = new ContextCalculateSharedValue
             {
@@ -302,7 +294,7 @@ namespace KineticistElementsExpanded.ElementAether
                 RemoveWhenHitPointsEnd = false,
                 Descriptor = ModifierDescriptor.UntypedStackable
             };
-            var regen = new RegenTempHpPerMinute(Tree.Class, effect_feature, feature_value_getter, classlvl_value_getter);
+            var regen = new RegenTempHpPerMinute(effect_feature, max_hp_getter);
 
             effect_feature.Ranks = 20;
             effect_feature.HideInUI = true;
@@ -311,9 +303,9 @@ namespace KineticistElementsExpanded.ElementAether
             effect_feature.SetComponents
                 (
                 temp_hp,
-                regen, 
+                regen,
                 calculateShared,
-                Helper.CreateRecalculateOnFactsChange(effect_feature.ToRef2())
+                new ForceWardRegenClock()
                 );
 
             #endregion
@@ -343,7 +335,7 @@ namespace KineticistElementsExpanded.ElementAether
 
             var ability = Helper.CreateBlueprintAbility("ForceWardAbility", LocalizationTool.GetString("Aether.Defense"),
                 LocalizationTool.GetString("Aether.Defense.Description"),
-                icon, AbilityType.Special, UnitCommand.CommandType.Free, AbilityRange.Personal).TargetSelf(CastAnimationStyle.Omni);
+                icon, AbilityType.Special, UnitCommand.CommandType.Standard, AbilityRange.Personal).TargetSelf(CastAnimationStyle.Omni);
             ability.AvailableMetamagic = Metamagic.Heighten;
             ability.SetComponents
                 (

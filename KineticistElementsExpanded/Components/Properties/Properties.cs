@@ -45,4 +45,17 @@ namespace KineticistElementsExpanded.Components.Properties
 
         public BlueprintCharacterClassReference ClassRef;
     }
+
+    public class ForceWardMaxHpGetter : PropertyValueGetter
+    {
+        public BlueprintCharacterClassReference ClassRef;
+        public BlueprintFeatureReference Feature;
+
+        public override int GetBaseValue(UnitEntityData unit)
+        {
+            int level = unit.Progression.GetClassLevel(ClassRef);
+            int burnUses = Math.Max(0, unit.Progression.Features.GetRank(Feature) - 1);
+            return level + (level / 2) * burnUses;
+        }
+    }
 }

@@ -98,6 +98,9 @@ Some mods might not integrate perfectly, but they should work together properly
 If you notice any issues, please contact me or open up an issue on this repository
 
 ## Changelog
+### v3.3.3 (unofficial)
+- Fixed Force Ward scaling and regeneration.
+
 ### v3.3.2 for v2.5.0y
 - Updated for game version
 - Kinetic Sharpshooter does not work. Having some issues on my end

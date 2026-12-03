@@ -1,62 +1,110 @@
-﻿using Kingmaker.Blueprints;
+using System;
+using System.Linq;
+using Kingmaker;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Controllers.Units;
-using Kingmaker.Enums;
+using Kingmaker.Designers.Mechanics.Buffs;
+using Kingmaker.PubSubSystem;
+using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Buffs.Components;
-using Kingmaker.UnitLogic.Mechanics.Properties;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Kingmaker.GameModes.GameModeType;
-using static Kingmaker.UnitLogic.Mechanics.Properties.BlueprintUnitProperty;
+using KineticistElementsExpanded.Components.Properties;
+using Newtonsoft.Json;
 
 namespace KineticistElementsExpanded.Components
 {
-    class RegenTempHpPerMinute : UnitBuffComponentDelegate, ITickEachRound
+    class RegenTempHpPerMinuteData
     {
-        private int m_Counter;
-        private BlueprintCharacterClass m_Class;
-        private BlueprintFeature m_Feature;
+        // Game time up to which regeneration has been applied. Zero means not yet initialized
+        // (new ward, or a save from a version that counted rounds instead).
+        [JsonProperty]
+        public TimeSpan LastRegenTime;
+    }
 
-        public ModifierDescriptor Descriptor;
+    class ForceWardRegenClock : UnitBuffComponentDelegate<RegenTempHpPerMinuteData>
+    {
+    }
 
-        public PropertyValueGetter feature_getter;
-        public PropertyValueGetter class_getter;
+    class RegenTempHpPerMinute : UnitBuffComponentDelegate,
+        ITickEachRound, IFeatureRankHandler, IOwnerGainLevelHandler
+    {
+        private readonly BlueprintFeature m_Feature;
+        private readonly ForceWardMaxHpGetter m_MaxHpGetter;
 
-        public RegenTempHpPerMinute (BlueprintCharacterClass m_Class, BlueprintFeature m_Feature, PropertyValueGetter feature_getter, PropertyValueGetter class_getter)
+        public RegenTempHpPerMinute(BlueprintFeature feature, ForceWardMaxHpGetter maxHpGetter)
         {
-            this.m_Counter = 0;
-            this.m_Class = m_Class;
-            this.m_Feature = m_Feature;
-            this.feature_getter = feature_getter;
-            this.class_getter = class_getter;
-            Descriptor = ModifierDescriptor.UntypedStackable;
+            m_Feature = feature;
+            m_MaxHpGetter = maxHpGetter;
         }
 
+        public override void OnDeactivate()
+        {
+            if (!IsReapplying)
+                Owner.Stats.TemporaryHitPoints.RemoveModifiersFrom(Runtime);
+        }
+
+        // Regeneration is based on elapsed game time rather than counted rounds: the game does not
+        // tick rounds on the global map, while resting, or when time is skipped (travel, cutscenes),
+        // so a round counter left the ward stuck at whatever it had been damaged down to.
         public void OnNewRound()
         {
-            if (m_Counter % 10 != 0)
+            var clock = Fact.GetComponentWithRuntime<ForceWardRegenClock>().GetData<RegenTempHpPerMinuteData>();
+            TimeSpan now = Game.Instance.TimeController.GameTime;
+            if (clock.LastRegenTime == TimeSpan.Zero || now < clock.LastRegenTime)
             {
-                m_Counter += 1;
+                clock.LastRegenTime = now;
                 return;
             }
-            else
-            {
-                var tempHp = this.Owner.Stats.TemporaryHitPoints;
-                var feature_ranks = feature_getter.GetValue(this.Owner);
-                var class_lvl = class_getter.GetValue(this.Owner);
-                int maxTempHp = class_lvl * feature_ranks;
-                int regenAmount = feature_ranks/2;
-                var currentTempHp = tempHp.ModifiedValue;
 
-                int value = (currentTempHp + regenAmount) > maxTempHp ? maxTempHp : currentTempHp + regenAmount;
-                tempHp.RemoveAllModifiers();
-                tempHp.AddModifier(value, base.Runtime, this.Descriptor);
-                m_Counter = 1;
+            long minutes = (long)(now - clock.LastRegenTime).TotalMinutes;
+            if (minutes < 1)
                 return;
-            }
+
+            clock.LastRegenTime += TimeSpan.FromMinutes(minutes);
+            int burnUses = Math.Max(0, Owner.Progression.Features.GetRank(m_Feature) - 1);
+            long regeneration = minutes * (1 + burnUses / 2);
+            UpdateWard((int)Math.Min(regeneration, int.MaxValue / 2));
+        }
+
+        public void HandleUnitGainLevel()
+        {
+            UpdateWard(0);
+        }
+
+        public void HandleUnitGainFeatureRank(Feature feature)
+        {
+            if (feature.Blueprint == m_Feature)
+                UpdateWard(0);
+        }
+
+        public void HandleUnitLostFeatureRank(Feature feature)
+        {
+            if (feature.Blueprint == m_Feature)
+                UpdateWard(0);
+        }
+
+        private void UpdateWard(int regeneration)
+        {
+            var ward = Fact.GetComponentWithRuntime<TemporaryHitPointsUnique>();
+            var wardData = ward.GetData<TemporaryHitPointsFromAbilityValueData>();
+            var modifier = wardData.Modifier;
+            int current = modifier != null && modifier.AppliedTo != null ? modifier.ModValue : 0;
+            var tempHp = Owner.Stats.TemporaryHitPoints;
+
+            // Older versions stored regenerated ward HP under this component instead.
+            var legacy = tempHp.Modifiers.Where(m => m.Source == Fact &&
+                m.SourceComponent == Runtime.SourceBlueprintComponentName).ToArray();
+            current += legacy.Sum(m => Math.Max(0, m.ModValue));
+            foreach (var oldModifier in legacy)
+                oldModifier.Remove();
+
+            int value = Math.Min(m_MaxHpGetter.GetValue(Owner), current + regeneration);
+            if (modifier != null && modifier.AppliedTo != null && value == modifier.ModValue)
+                return;
+
+            modifier?.Remove();
+            wardData.Modifier = value > 0
+                ? tempHp.AddModifier(value, ward.Runtime, ward.Component.Descriptor)
+                : null;
         }
     }
 }
