@@ -13,18 +13,18 @@
 		<RootNamespace>KineticistElementsExpanded</RootNamespace>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<AssemblyName>KineticistElementsExpanded</AssemblyName>
-		<OutputPath>bin\Debug\KineticistElementsExpanded\</OutputPath>
+		<OutputPath>bin\$(Configuration)\KineticistElementsExpanded\</OutputPath>
 		<DebugType>embedded</DebugType>
 		<DebugSymbols>true</DebugSymbols>
 	</PropertyGroup>
 
 	<!-- NuGet Packages -->
 	<ItemGroup>
-		<PackageReference Include="Aze.Publicise.MSBuild.Task" Version="1.1.0">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.18.2" ExcludeAssets="runtime" />
+		<!-- Build-time tools only; nothing from these ships with the mod. Same versions as DarkCodex/@Shared. -->
+		<PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" ExcludeAssets="runtime" PrivateAssets="all" />
+		<PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.43" ExcludeAssets="runtime" />
+		<!-- Merged into the mod DLL; keep pinned -->
+
 		<PackageReference Include="WW-Blueprint-Core" Version="2.8.0" />
 	</ItemGroup>
 
@@ -44,9 +44,11 @@
 
 	<!-- Project References -->
 	<ItemGroup>
-		<Reference Include="0Harmony_public" HintPath="$(SolutionDir)KineticistElementsExpanded\lib\0Harmony.dll" />
-		<Reference Include="Assembly-CSharp" HintPath="$(SolutionDir)KineticistElementsExpanded\lib\Assembly-CSharp.dll" />
-		<Reference Include="Owlcat.Runtime.UI_public" HintPath="$(WrathManaged)\Owlcat.Runtime.UI_public.dll" />
+		<!-- Harmony: compile against the exact 0Harmony.dll that UnityModManager loads in game -->
+		<Reference Include="0Harmony" HintPath="$(WrathManaged)\UnityModManager\0Harmony.dll" />
+		<!-- Publicized at build time by BepInEx.AssemblyPublicizer -->
+		<Reference Include="Assembly-CSharp" HintPath="$(WrathManaged)\Assembly-CSharp.dll" Publicize="true" />
+		<Reference Include="Owlcat.Runtime.UI" HintPath="$(WrathManaged)\Owlcat.Runtime.UI.dll" Publicize="true" />
 
 		<Reference Include="CodexLib" HintPath="$(SolutionDir)\lib\CodexLib.dll" Private="False" />
 
@@ -79,17 +81,14 @@
 		<None Update="Info.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
-	<!-- Publicize -->
-	<Target Name="Publicise" AfterTargets="Clean">
-		<ItemGroup>
-			<PubliciseAssemblyCSharp Include="$(WrathManaged)\Assembly-CSharp.dll" />
-			<PubliciseUniRx Include="$(WrathManaged)\UniRx.dll" />
-			<PubliciseRuntimeUI Include="$(WrathManaged)\Owlcat.Runtime.UI.dll" />
-		</ItemGroup>
-		<Publicise InputAssemblies="@(PubliciseAssemblyCSharp)" OutputPath="$(SolutionDir)lib/" PubliciseCompilerGenerated="true" />
-		<Publicise InputAssemblies="@(PubliciseUniRx)" OutputPath="$(SolutionDir)lib/" PubliciseCompilerGenerated="true" />
-		<Publicise InputAssemblies="@(PubliciseRuntimeUI)" OutputPath="$(SolutionDir)lib/" PubliciseCompilerGenerated="true" />
-		<Exec WorkingDirectory="$(SolutionDir)\" Command="update_codexlib.bat" />
+	<!-- CodexLib: download the latest from DarkCodex master into lib/ on Clean, or when it is missing -->
+	<Target Name="UpdateCodexLib" AfterTargets="Clean">
+		<MakeDir Directories="$(SolutionDir)lib" />
+		<!-- piping a newline satisfies the 'pause' at the end of the script -->
+		<Exec WorkingDirectory="$(SolutionDir)" Command="echo.| &quot;$(SolutionDir)update_codexlib.bat&quot;" />
+	</Target>
+	<Target Name="EnsureCodexLib" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(SolutionDir)lib\CodexLib.dll')">
+		<CallTarget Targets="UpdateCodexLib" />
 	</Target>
 
 	<!-- DLL Merging -->
@@ -105,24 +104,49 @@
 
 	<!-- Automatic Deployment Setup -->
 	<Target Name="DeployMod" AfterTargets="PostBuild">
+		<PropertyGroup>
+			<ModDir>$(WrathPath)\Mods\$(TargetName)</ModDir>
+			<RepoBlueprints>$(MSBuildProjectDirectory)\KineticistElementsExpanded\blueprints.txt</RepoBlueprints>
+			<ModBlueprints>$(ModDir)\blueprints.txt</ModBlueprints>
+			<ModVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Info.json')), '"Version"\s*:\s*"([^"]+)"').Groups[1].Value)</ModVersion>
+			<ZipStage>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)zipstage</ZipStage>
+			<ZipFile>$(MSBuildProjectDirectory)\bin\$(TargetName)_$(ModVersion.Replace('.', '_')).zip</ZipFile>
+		</PropertyGroup>
 		<ItemGroup>
-			<Assembly Include="$(OutputPath)\KineticistElementsExpanded.dll" />
-			<ModConfig Include="$(OutputPath)\Info.json" />
-			<media Include="$(ModRepo)\KineticistElementsExpanded\Media\Icons\*" />
-			<library Include="$(ModRepo)\KineticistElementsExpanded\lib\CodexLib.dll" />
-			<l8n Include="$(ModRepo)\KineticistElementsExpanded\Media\Localization\*" />
-			<zipoutput Include="$(TargetName)\$(TargetName).zip" />
+			<_ModRoot Include="$(OutputPath)$(TargetName).dll" />
+			<_ModRoot Include="$(OutputPath)Info.json" />
+			<_ModRoot Include="$(SolutionDir)lib\CodexLib.dll" />
+			<_ModRoot Include="$(RepoBlueprints)" />
+			<_ModIcons Include="$(MSBuildProjectDirectory)\KineticistElementsExpanded\Media\Icons\*" />
+			<_ModL8n Include="$(MSBuildProjectDirectory)\KineticistElementsExpanded\Media\Localization\*" />
 		</ItemGroup>
 
-		<Copy SourceFiles="@(Assembly)" DestinationFolder="$(WrathPath)\Mods\KineticistElementsExpanded" />
-		<Copy SourceFiles="@(ModConfig)" DestinationFolder="$(WrathPath)\Mods\KineticistElementsExpanded" />
-		<Copy SourceFiles="@(media)" DestinationFolder="$(WrathPath)\Mods\KineticistElementsExpanded\Icons" />
-		<Copy SourceFiles="@(library)" DestinationFolder="$(WrathPath)\Mods\KineticistElementsExpanded" />
-		<Copy SourceFiles="@(l8n)" DestinationFolder="$(WrathPath)\Mods\KineticistElementsExpanded\l8n" />
-		<Message Text="Copied to $(WrathPath)\Mods\HolyVindicator" Importance="High" />
+		<!-- blueprints.txt is the GUID registry. DEBUG builds append newly generated GUIDs to the deployed copy in game,
+		     so pull it back into the repo when it is newer, before deploying the repo copy. -->
+		<ItemGroup>
+			<_ModBlueprints Include="$(ModBlueprints)" Condition="Exists('$(ModBlueprints)')" />
+			<_RepoBlueprints Include="$(RepoBlueprints)" />
+		</ItemGroup>
+		<PropertyGroup>
+			<ModBlueprintsTicks Condition="'@(_ModBlueprints)' != ''">$([System.DateTime]::Parse('%(_ModBlueprints.ModifiedTime)').Ticks)</ModBlueprintsTicks>
+			<RepoBlueprintsTicks>$([System.DateTime]::Parse('%(_RepoBlueprints.ModifiedTime)').Ticks)</RepoBlueprintsTicks>
+		</PropertyGroup>
+		<Copy Condition="'$(ModBlueprintsTicks)' != '' And $(ModBlueprintsTicks) &gt; $(RepoBlueprintsTicks)"
+			  SourceFiles="$(ModBlueprints)" DestinationFiles="$(RepoBlueprints)" />
+		<Message Condition="'$(ModBlueprintsTicks)' != '' And $(ModBlueprintsTicks) &gt; $(RepoBlueprintsTicks)" Text="Pulled newer blueprints.txt from $(ModDir) into the repo" Importance="High" />
 
-		<Exec Condition="'$(Configuration)'=='Release'" WorkingDirectory="$(WrathPath)\Mods\" Command="&quot;$(Zip7)&quot; u &quot;-x!*.zip&quot; &quot;@(zipoutput)&quot; @&quot;$(MSBuildThisFileDirectory)filelist.txt&quot; &gt;NUL" />
-		<Message Condition="'$(Configuration)'=='Release'" Text="Updated $(TargetName).zip" Importance="High" />
+		<Copy SourceFiles="@(_ModRoot)" DestinationFolder="$(ModDir)" SkipUnchangedFiles="true" />
+		<Copy SourceFiles="@(_ModIcons)" DestinationFolder="$(ModDir)\Icons" SkipUnchangedFiles="true" />
+		<Copy SourceFiles="@(_ModL8n)" DestinationFolder="$(ModDir)\l8n" SkipUnchangedFiles="true" />
+		<Message Text="Deployed to $(ModDir)" Importance="High" />
+
+		<!-- Release: zip the same files to bin\KineticistElementsExpanded_<Info.json version>.zip -->
+		<RemoveDir Condition="'$(Configuration)'=='Release'" Directories="$(ZipStage)" />
+		<Copy Condition="'$(Configuration)'=='Release'" SourceFiles="@(_ModRoot)" DestinationFolder="$(ZipStage)" />
+		<Copy Condition="'$(Configuration)'=='Release'" SourceFiles="@(_ModIcons)" DestinationFolder="$(ZipStage)\Icons" />
+		<Copy Condition="'$(Configuration)'=='Release'" SourceFiles="@(_ModL8n)" DestinationFolder="$(ZipStage)\l8n" />
+		<ZipDirectory Condition="'$(Configuration)'=='Release'" SourceDirectory="$(ZipStage)" DestinationFile="$(ZipFile)" Overwrite="true" />
+		<Message Condition="'$(Configuration)'=='Release'" Text="Created $(ZipFile)" Importance="High" />
 	</Target>
 
 	<ProjectExtensions>

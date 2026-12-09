@@ -1,4 +1,9 @@
 <Project>
 	<Import Condition=" !Exists('Directory.Build.props.user') " Project="Directory.Build.props.default" />
 	<Import Condition=" Exists('Directory.Build.props.user') " Project="Directory.Build.props.user" />
+
+	<!-- SolutionDir is only set when building through the .sln; fall back to the repo root so the .csproj builds on its own too -->
+	<PropertyGroup>
+		<SolutionDir Condition=" '$(SolutionDir)' == '' Or '$(SolutionDir)' == '*Undefined*' ">$(MSBuildThisFileDirectory)</SolutionDir>
+	</PropertyGroup>
 </Project>
