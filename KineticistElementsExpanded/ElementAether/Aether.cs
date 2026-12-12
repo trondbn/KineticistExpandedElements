@@ -1479,9 +1479,9 @@ namespace KineticistElementsExpanded.ElementAether
             var run_action = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action);
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversTripAction", parent.m_DisplayName,
-                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Long);
+                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift, AbilityRange.Long);
             ability.TargetEnemy(CastAnimationStyle.Kineticist);
-            ability.SpellResistance = true;
+            ability.SpellResistance = false;
             ability.Hidden = false;
             ability.NeedEquipWeapons = false;
             ability.EffectOnAlly = AbilityEffectOnUnit.None;
@@ -1511,9 +1511,9 @@ namespace KineticistElementsExpanded.ElementAether
             var run_action = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action);
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversDisarmAction", parent.m_DisplayName,
-                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Long);
+                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift, AbilityRange.Long);
             ability.TargetEnemy(CastAnimationStyle.Kineticist);
-            ability.SpellResistance = true;
+            ability.SpellResistance = false;
             ability.Hidden = false;
             ability.NeedEquipWeapons = false;
             ability.EffectOnAlly = AbilityEffectOnUnit.None;
@@ -1543,9 +1543,9 @@ namespace KineticistElementsExpanded.ElementAether
             var run_action = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action);
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversBullRushAction", parent.m_DisplayName,
-                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Long);
+                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift, AbilityRange.Long);
             ability.TargetEnemy(CastAnimationStyle.Kineticist);
-            ability.SpellResistance = true;
+            ability.SpellResistance = false;
             ability.Hidden = false;
             ability.NeedEquipWeapons = false;
             ability.EffectOnAlly = AbilityEffectOnUnit.None;
@@ -1575,9 +1575,9 @@ namespace KineticistElementsExpanded.ElementAether
             var run_action = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action);
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversDirtyTrickBlindAction", parent.m_DisplayName,
-                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Long);
+                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift, AbilityRange.Long);
             ability.TargetEnemy(CastAnimationStyle.Kineticist);
-            ability.SpellResistance = true;
+            ability.SpellResistance = false;
             ability.Hidden = false;
             ability.NeedEquipWeapons = false;
             ability.EffectOnAlly = AbilityEffectOnUnit.None;
@@ -1608,9 +1608,9 @@ namespace KineticistElementsExpanded.ElementAether
             var run_action = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action);
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversDirtyTrickEntangleAction", parent.m_DisplayName,
-                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Long);
+                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift, AbilityRange.Long);
             ability.TargetEnemy(CastAnimationStyle.Kineticist);
-            ability.SpellResistance = true;
+            ability.SpellResistance = false;
             ability.Hidden = false;
             ability.NeedEquipWeapons = false;
             ability.EffectOnAlly = AbilityEffectOnUnit.None;
@@ -1641,9 +1641,9 @@ namespace KineticistElementsExpanded.ElementAether
             var run_action = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action);
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversDirtyTrickSickenedAction", parent.m_DisplayName,
-                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Long);
+                parent.Description, icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift, AbilityRange.Long);
             ability.TargetEnemy(CastAnimationStyle.Kineticist);
-            ability.SpellResistance = true;
+            ability.SpellResistance = false;
             ability.Hidden = false;
             ability.NeedEquipWeapons = false;
             ability.EffectOnAlly = AbilityEffectOnUnit.None;
@@ -1674,9 +1674,9 @@ namespace KineticistElementsExpanded.ElementAether
             var run_action = Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action);
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversPullAction", LocalizationTool.GetString("Aether.Maneuvers.Pull.Name"),
-                LocalizationTool.GetString("Aether.Maneuvers.Pull.Description"), icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Long);
+                LocalizationTool.GetString("Aether.Maneuvers.Pull.Description"), icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift, AbilityRange.Long);
             ability.TargetEnemy(CastAnimationStyle.Kineticist);
-            ability.SpellResistance = true;
+            ability.SpellResistance = false;
             ability.Hidden = false;
             ability.NeedEquipWeapons = false;
             ability.EffectOnAlly = AbilityEffectOnUnit.None;
@@ -1698,7 +1698,7 @@ namespace KineticistElementsExpanded.ElementAether
             var icon = Helper.CreateSprite(Main.ModPath+"/Icons/telekineticManeuvers.png");
 
             var ability = Helper.CreateBlueprintAbility("TelekineticManeuversAbility", LocalizationTool.GetString("Aether.Maneuvers.Name"),
-                LocalizationTool.GetString("Aether.Maneuvers.Description"), icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard,
+                LocalizationTool.GetString("Aether.Maneuvers.Description"), icon, AbilityType.SpellLike, UnitCommand.CommandType.Swift,
                 AbilityRange.Long, null, null);
 
             foreach (var v in variants)
