@@ -54,8 +54,26 @@ namespace KineticistElementsExpanded.ElementGeneral
 
         public static void Configure()
         {
+            Main.Print("[General][Blast Feature Icons]");
+            FillMissingBlastFeatureIcons();
             Main.Print("[General][Elemental Engine Additions]");
             CreateElementalEngineAdditions();
+        }
+
+        // Our blast features are created without icons, but CodexLib shows the blast feature's icon wherever
+        // an element is picked from a list (e.g. Energize Weapon and Kinetic Fist). Use the blast's own icon.
+        private static void FillMissingBlastFeatureIcons()
+        {
+            foreach (var element in KineticistTree.Instance.GetAll(basic: true, composite: true, archetype: true))
+            {
+                var feature = element.BlastFeature?.Get();
+                if (feature == null || feature.m_Icon != null)
+                    continue;
+
+                var icon = element.BaseAbility?.Get()?.Icon;
+                if (icon != null)
+                    feature.m_Icon = icon;
+            }
         }
 
         private static void CreateElementalEngineAdditions()
