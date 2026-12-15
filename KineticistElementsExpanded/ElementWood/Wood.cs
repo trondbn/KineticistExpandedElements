@@ -2044,6 +2044,7 @@ namespace KineticistElementsExpanded.ElementWood
             var blast_list = element_list.Select(s => s.BaseAbility).ToList();
             buff.SetComponents
                 (
+                Kineticist.BoostExclusivity(),
                 new AbilityUniquePositiveAdmixture
                 {
                     m_AbilityList = blast_list.ToArray(),

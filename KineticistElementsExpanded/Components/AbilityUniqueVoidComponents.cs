@@ -154,80 +154,65 @@ namespace KineticistElementsExpanded.Components
             }
         }
 
-        public void ApplyAboutToTrigger(RuleCalculateDamage evt, [NotNull] MechanicsContext context)
+        // Matches the blast that caused the damage, not the boost buff's own context.
+        // Variants match through their parent (the blast base ability) or the ability they were converted from.
+        private bool IsBoostedAbility(RuleReason reason)
+        {
+            MechanicsContext context = reason.Context;
+            AbilityData ability = reason.Ability ?? context?.SourceAbilityContext?.Ability;
+            if (ability != null)
+                return Matches(ability.Blueprint) || Matches(ability.ConvertedFrom?.Blueprint);
+
+            return Matches(context?.AssociatedBlueprint as BlueprintAbility)
+                || Matches(context?.ParentContext?.AssociatedBlueprint as BlueprintAbility);
+        }
+
+        private bool Matches(BlueprintAbility blueprint)
+        {
+            if (blueprint == null)
+                return false;
+            return this.AbilityList.Contains(blueprint)
+                || (blueprint.Parent != null && this.AbilityList.Contains(blueprint.Parent));
+        }
+
+        public void ApplyAboutToTrigger(RuleCalculateDamage evt)
         {
             try
             {
-                AbilityExecutionContext abilityExecutionContext;
-
-                // Make sure we only triggered on allowed abilities
-                if ((abilityExecutionContext = (context as AbilityExecutionContext)) != null)
-                {
-                    AbilityData ability = abilityExecutionContext.Ability;
-                    if (!this.AbilityList.Contains(ability.Blueprint))
-                    {
-                        IEnumerable<BlueprintAbility> source = this.AbilityList;
-                        AbilityData convertedFrom = ability.ConvertedFrom;
-                        if (!source.Contains((convertedFrom != null) ? convertedFrom.Blueprint : null))
-                        {
-                            return;
-                        }
-                    }
-                }
-                else
-                {
-                    AbilityData ability2 = evt.Reason.Ability;
-                    BlueprintAbility blueprintAbility;
-                    if ((blueprintAbility = ((ability2 != null) ? ability2.Blueprint : null)) == null)
-                    {
-                        MechanicsContext parentContext = context.ParentContext;
-                        blueprintAbility = (((parentContext != null) ? parentContext.AssociatedBlueprint : null) as BlueprintAbility);
-                    }
-                    BlueprintAbility blueprintAbility2 = blueprintAbility;
-                    if (blueprintAbility2 == null)
-                    {
-                        return;
-                    }
-                    if (!this.AbilityList.Contains(blueprintAbility2) && !this.AbilityList.Contains(blueprintAbility2.Parent))
-                    {
-                        return;
-                    }
-                }
+                if (!IsBoostedAbility(evt.Reason))
+                    return;
 
                 foreach (BaseDamage item in evt.DamageBundle)
                 {
                     if (ModifiyDice)
                     {
                         var dice = item.Dice.ModifiedValue.Dice;
-                        item.Dice.Modify(new DiceFormula(item.Dice.ModifiedValue.Rolls, conversion_map[dice]), base.Fact);
+                        if (conversion_map.TryGetValue(dice, out var promoted))
+                            item.Dice.Modify(new DiceFormula(item.Dice.ModifiedValue.Rolls, promoted), base.Fact);
                     }
                     if (AddBonus)
                     {
-                        item.AddModifier(new Modifier(1 * item.Dice.ModifiedValue.Rolls, ModifierDescriptor.None));
+                        item.AddModifier(bonus * item.Dice.ModifiedValue.Rolls, base.Fact);
                     }
                 }
 
             }
             catch (Exception ex)
             {
-                Helper.PrintNotification($"[AethericBoost] Exception: {ex.Message}");
+                Helper.PrintNotification($"[AbilityUniqueBoost] Exception: {ex.Message}");
+                Main.Print($"[AbilityUniqueBoost] Exception: {ex.Message}");
             }
-        }
-
-        public void ApplyDidTrigger(RulebookTargetEvent evt, [NotNull] MechanicsContext context)
-        {
         }
 
         #region Triggers
 
         public void OnEventAboutToTrigger(RuleCalculateDamage evt)
         {
-            this.ApplyAboutToTrigger(evt, base.Context);
+            this.ApplyAboutToTrigger(evt);
         }
 
         public void OnEventDidTrigger(RuleCalculateDamage evt)
         {
-            this.ApplyDidTrigger(evt, base.Context);
         }
 
         #endregion
@@ -246,6 +231,50 @@ namespace KineticistElementsExpanded.Components
 
         [ConditionalShow("AddBonus")]
         public int bonus = 1;
+    }
+
+    /// <summary>
+    /// Put on a boost/admixture buff: when it turns on, every other boost toggle in m_Boosts that can affect
+    /// one of the same blasts is switched off. A blast can only take one composite (special) at a time, but
+    /// boosts with disjoint blast lists (e.g. Aetheric Boost on simple blasts and Greater Gravitic Boost on
+    /// composites) can be on together. This is done with a component instead of an ActivatableAbilityGroup
+    /// because adding a new group value needs an enum patch.
+    /// </summary>
+    public class BoostMutuallyExclusive : UnitFactComponentDelegate
+    {
+        public BlueprintActivatableAbilityReference[] m_Boosts;
+
+        // The blasts a boost/admixture buff affects, from its damage component
+        private static IEnumerable<BlueprintGuid> AffectedBlasts(BlueprintBuff buff)
+        {
+            var list = buff?.GetComponent<AbilityUniqueBoost>()?.m_AbilityList
+                ?? buff?.GetComponent<AbilityUniqueAdmixture>()?.m_AbilityList;
+            return list?.Where(r => r != null).Select(r => r.Guid) ?? Enumerable.Empty<BlueprintGuid>();
+        }
+
+        public override void OnActivate()
+        {
+            try
+            {
+                var own = new HashSet<BlueprintGuid>(AffectedBlasts(this.Fact.Blueprint as BlueprintBuff));
+                if (own.Count == 0)
+                    return;
+
+                foreach (var activatable in this.Owner.ActivatableAbilities.RawFacts.ToArray())
+                {
+                    if (!activatable.IsOn || ReferenceEquals(activatable.Blueprint.Buff, this.Fact.Blueprint))
+                        continue;
+                    if (!m_Boosts.Any(r => r?.Get() == activatable.Blueprint))
+                        continue;
+                    if (AffectedBlasts(activatable.Blueprint.Buff).Any(own.Contains))
+                        activatable.IsOn = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Main.Print($"[BoostMutuallyExclusive] Exception: {ex.Message}");
+            }
+        }
     }
 
 

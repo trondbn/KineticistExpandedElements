@@ -1021,6 +1021,7 @@ namespace KineticistElementsExpanded.ElementAether
             buff.Stacking = StackingType.Replace;
             buff.SetComponents
                 (
+                Kineticist.BoostExclusivity(),
                 new AbilityUniqueAethericBoost
                 {
                     m_AbilityList = Tree.GetAll(basic: true, archetype: true).Select(s => s.BaseAbility).ToArray()
@@ -1052,7 +1053,7 @@ namespace KineticistElementsExpanded.ElementAether
                 );
 
 
-            Kineticist.AddElementsToInfusion(feature, buff, Tree.GetAll(basic: true, onlyPhysical: true, archetype: true).ToList().ToArray());
+            Kineticist.AddElementsToInfusion(feature, buff, Tree.GetAll(basic: true, archetype: true).ToArray());
         }
         public static void CreateAethericBoostGreater()
         {
@@ -1067,6 +1068,7 @@ namespace KineticistElementsExpanded.ElementAether
             buff.Stacking = StackingType.Replace;
             buff.SetComponents
                 (
+                Kineticist.BoostExclusivity(),
                 new AbilityUniqueAethericBoost
                 {
                     m_AbilityList = Tree.GetAll(composite: true, archetype: true).Select(s => s.BaseAbility).ToArray()
@@ -1075,7 +1077,7 @@ namespace KineticistElementsExpanded.ElementAether
                 new AddKineticistBurnModifier
                 {
                     BurnType = KineticistBurnType.Blast,
-                    Value = 3
+                    Value = 1 // composite blasts already cost 2 burn; total 3
                 },
                 new RecalculateOnStatChange
                 {
@@ -1097,7 +1099,7 @@ namespace KineticistElementsExpanded.ElementAether
                 Helper.CreateAddFacts(ability.ToRef())
                 );
 
-            Kineticist.AddElementsToInfusion(feature, buff, Tree.GetAll(composite: true, onlyPhysical: true, archetype: true).ToList().ToArray());
+            Kineticist.AddElementsToInfusion(feature, buff, Tree.GetAll(composite: true, archetype: true).ToArray());
         }
 
         #endregion

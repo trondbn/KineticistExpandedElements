@@ -232,6 +232,19 @@ namespace KineticistElementsExpanded.KineticLib
 
         }
 
+        // Component for a boost/admixture buff that switches off every other boost toggle when this one turns on
+        public static BoostMutuallyExclusive BoostExclusivity()
+        {
+            return new BoostMutuallyExclusive
+            {
+                m_Boosts = KineticistTree.Instance.GetAll(boost: true)
+                    .OfType<KineticistTree.Boost>()
+                    .Select(b => b.BoostActivatable)
+                    .Where(r => r != null)
+                    .ToArray()
+            };
+        }
+
         // Adds the given admixture to the composite buff
         public static void AddAdmixtureToBuff(KineticistTree Tree, KineticistTree.Boost composite, KineticistTree.Element param1, bool basic, bool energy, bool phyisical)
         {

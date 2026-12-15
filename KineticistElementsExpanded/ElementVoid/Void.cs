@@ -1162,6 +1162,7 @@ namespace KineticistElementsExpanded.ElementVoid
             buff.Stacking = StackingType.Replace;
             buff.SetComponents
                 (
+                Kineticist.BoostExclusivity(),
                 new AbilityUniqueGraviticBoost
                 {
                     m_AbilityList = Tree.GetAll(basic: true, onlyPhysical: true, archetype: true).Select(s => s.BaseAbility).ToArray()
@@ -1207,6 +1208,7 @@ namespace KineticistElementsExpanded.ElementVoid
             buff.Stacking = StackingType.Replace;
             buff.SetComponents
                 (
+                Kineticist.BoostExclusivity(),
                 new AbilityUniqueGraviticBoost
                 {
                     m_AbilityList = Tree.GetAll(composite: true, onlyPhysical: true, archetype: true).Select(s => s.BaseAbility).ToArray()
@@ -1258,6 +1260,7 @@ namespace KineticistElementsExpanded.ElementVoid
             var blast_list = element_list.Select(s => s.BaseAbility).ToList();
             buff.SetComponents
                 (
+                Kineticist.BoostExclusivity(),
                 new AbilityUniqueNegativeAdmixture
                 {
                     m_AbilityList = blast_list.ToArray(),
