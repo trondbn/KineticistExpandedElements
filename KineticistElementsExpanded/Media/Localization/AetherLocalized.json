@@ -37,9 +37,9 @@
   {
     "Key": "Aether.Defense.Description",
     "ProcessTemplates": true,
-    "enGB": "You constantly surround yourself with a ward of force. You gain a number of temporary hit points equal to your kineticist level.\n\nThese temporary hit points regenerate at a rate of 1 per minute. By accepting 1 point of burn as a standard action, you can increase the maximum number of temporary hit points provided by your force ward by half your kineticist level until the next time your burn is removed.\nIf you use this ability multiple times, the increases stack. For every two times you use this ability, the regeneration effect increases by 1.",
-    "ruRU": "Вы постоянно окружаете себя силовым полем. Вы получаете временные очки здоровья, равные вашему уровню кинетика.\n\nЭти временные очки здоровья восстанавливаются по одному очку в минуту. Принимая 1 очко выгорания в качестве стандартного действия, Вы можете увеличить максимальное количество временных очков здоровья, предоставляемых Силовым полем, на половину своего уровня кинетика до момента, пока выгорание не будет снято.\nМногократное применение способности складывается. За каждые два применения этой способности эффект регенерации увеличивается на 1.",
-    "zhCN": "你让一层力场结界常驻在身上。你获得临时生命值，数值等同于你的操念使等级。这些临时生命值会以每分钟1点的速度进行再生。通过以标准动作承受1点超载，你能够让力场结界提供的临时生命值上限得到提升，提升的量为你的操念使等级的一半，直至你所承受的超载得以移除为止。若你重复使用该能力，那么对此上限的提升会进行叠加。你以此方式承受2点超载时，力场结界的再生速率便会增加每分钟1点。"
+    "enGB": "You constantly surround yourself with a ward of force. You gain a number of temporary hit points equal to your kineticist level.\n\nThese temporary hit points regenerate at a rate of 1 per minute. By accepting 1 point of burn as a free action, you can increase the maximum number of temporary hit points provided by your force ward by half your kineticist level until the next time your burn is removed.\nIf you use this ability multiple times, the increases stack. For every two times you use this ability, the regeneration effect increases by 1.",
+    "ruRU": "Вы постоянно окружаете себя силовым полем. Вы получаете временные очки здоровья, равные вашему уровню кинетика.\n\nЭти временные очки здоровья восстанавливаются по одному очку в минуту. Принимая 1 очко выгорания в качестве свободного действия, Вы можете увеличить максимальное количество временных очков здоровья, предоставляемых Силовым полем, на половину своего уровня кинетика до момента, пока выгорание не будет снято.\nМногократное применение способности складывается. За каждые два применения этой способности эффект регенерации увеличивается на 1.",
+    "zhCN": "你让一层力场结界常驻在身上。你获得临时生命值，数值等同于你的操念使等级。这些临时生命值会以每分钟1点的速度进行再生。通过以自由动作承受1点超载，你能够让力场结界提供的临时生命值上限得到提升，提升的量为你的操念使等级的一半，直至你所承受的超载得以移除为止。若你重复使用该能力，那么对此上限的提升会进行叠加。你以此方式承受2点超载时，力场结界的再生速率便会增加每分钟1点。"
   },
   {
     "Key": "Aether.Telekinetic.Name",
@@ -282,7 +282,7 @@
   {
     "Key": "Aether.SpellDeflection.Description",
     "ProcessTemplates": false,
-    "enGB": "You weave strands of aether around yourself in order to deflect magic. Until the beginning of your next turn, gain Spell Resistance equal to 10 + your kineticist level. You can accept 1 point of burn to increase the duration to 10 minutes per kineticist level you possess.",
+    "enGB": "You weave strands of aether around yourself in order to deflect magic. Until the beginning of your next turn, gain Spell Resistance equal to 10 + your kineticist level. As a free action, you can accept 1 point of burn to increase the duration to 10 minutes per kineticist level you possess.",
     "ruRU": "Вы сплетаете нити эфира вокруг себя для отражения магии. Вы получаете Сопротивление заклинаниям равное 10 + ваш уровень кинетика до начала своего следующего хода. Вы можете принять 1 очко выгорания, чтобы увеличить длительность эффекта до 10 минут за уровень кинетика.",
     "zhCN": "你在自己周围编织以太以转移魔法。直到你的下一回合开始，获得等于10 +你的操念使等级的法术抗性。你可以接受1点超载，增加持续时间到10分钟每你拥有的操念使等级。"
   },

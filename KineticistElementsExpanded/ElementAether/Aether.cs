@@ -336,7 +336,7 @@ namespace KineticistElementsExpanded.ElementAether
 
             var ability = Helper.CreateBlueprintAbility("ForceWardAbility", LocalizationTool.GetString("Aether.Defense"),
                 LocalizationTool.GetString("Aether.Defense.Description"),
-                icon, AbilityType.Special, UnitCommand.CommandType.Standard, AbilityRange.Personal).TargetSelf(CastAnimationStyle.Omni);
+                icon, AbilityType.Special, UnitCommand.CommandType.Free, AbilityRange.Personal).TargetSelf(CastAnimationStyle.Omni);
             ability.AvailableMetamagic = Metamagic.Heighten;
             ability.SetComponents
                 (
@@ -1955,7 +1955,7 @@ namespace KineticistElementsExpanded.ElementAether
             };
 
             var variant_prolonged = Helper.CreateBlueprintAbility("SpellDeflectionAbilityProlonged", LocalizationTool.GetString("Aether.SpellDeflection.Name.Extended"),
-                LocalizationTool.GetString("Aether.SpellDeflection.Description"), icon, AbilityType.SpellLike, UnitCommand.CommandType.Standard, AbilityRange.Personal);
+                LocalizationTool.GetString("Aether.SpellDeflection.Description"), icon, AbilityType.SpellLike, UnitCommand.CommandType.Free, AbilityRange.Personal);
             variant_prolonged.SetComponents
                 (
                 Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, 
