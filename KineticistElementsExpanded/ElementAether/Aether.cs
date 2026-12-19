@@ -74,6 +74,7 @@ namespace KineticistElementsExpanded.ElementAether
             Kineticist.ElementsBlastSetup(Tree.Telekinetic, Tree.Composite_Force);
 
             BowlingPushInfusions(Tree.Telekinetic);
+            BowlingPushForceBlast();
 
             Kineticist.AddAdmixtureToBuff(Tree, Tree.Boost_Aetheric, Tree.Telekinetic, basic: true, false, false);
             Kineticist.AddAdmixtureToBuff(Tree, Tree.Boost_AethericGreater, Tree.Telekinetic, basic: false, false, false);
@@ -125,6 +126,24 @@ namespace KineticistElementsExpanded.ElementAether
                 Helper.AppendAndReplace(ref trigger.m_AbilityList, element.BaseAbility);
                 trigger = bowlingInfusion_buff.GetComponent<AddKineticistInfusionDamageTrigger>();
                 Helper.AppendAndReplace(ref trigger.m_AbilityList, element.BaseAbility);
+            }
+        }
+
+        // Bowling and Pushing work with Force Blast too; no prerequisite needed, since Force Blast requires Telekinetic Blast, which already qualifies
+        private static void BowlingPushForceBlast()
+        {
+            var buffs = new[] {
+                ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("918b2524-af5c-3f64-7b5d-aa4f4e985411"), // BowlingInfusionBuff
+                ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("f795bede-8bae-faf4-d9d7-f404ede960ba"), // PushingInfusionBuff
+            };
+
+            foreach (var buff in buffs)
+            {
+                var applicable = buff.GetComponent<AddKineticistBurnModifier>();
+                Helper.AppendAndReplace(ref applicable.m_AppliableTo, Tree.Composite_Force.BaseAbility);
+
+                var trigger = buff.GetComponent<AddKineticistInfusionDamageTrigger>();
+                Helper.AppendAndReplace(ref trigger.m_AbilityList, Tree.Composite_Force.BaseAbility);
             }
         }
 
