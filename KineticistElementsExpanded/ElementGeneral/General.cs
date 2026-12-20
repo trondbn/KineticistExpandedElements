@@ -56,6 +56,8 @@ namespace KineticistElementsExpanded.ElementGeneral
         {
             Main.Print("[General][Blast Feature Icons]");
             FillMissingBlastFeatureIcons();
+            Main.Print("[General][Grappling Infusion]");
+            AddFormVariantsToGrapplingInfusion();
             Main.Print("[General][Elemental Engine Additions]");
             CreateElementalEngineAdditions();
         }
@@ -74,6 +76,25 @@ namespace KineticistElementsExpanded.ElementGeneral
                 if (icon != null)
                     feature.m_Icon = icon;
             }
+        }
+
+        // Grappling Infusion (Wall, Deadly Earth or Cloud) checks the infused ability itself, not the base blast:
+        // its buff lists every vanilla Wall/Deadly Earth/Cloud variant. Add the variants that are missing, such as ours.
+        private static void AddFormVariantsToGrapplingInfusion()
+        {
+            var buff = Tree.Grappling.Buff.Get();
+            var trigger = buff.GetComponent<AddKineticistInfusionDamageTrigger>();
+            var burn = buff.GetComponent<AddKineticistBurnModifier>();
+
+            var variants = new[] { Tree.Wall, Tree.DeadlyEarth, Tree.Cloud }
+                .SelectMany(form => form.Variants)
+                .Where(v => v != null && !v.IsEmpty())
+                .ToList();
+
+            Helper.AppendAndReplace(ref trigger.m_AbilityList,
+                variants.Where(v => !trigger.m_AbilityList.Any(a => a.deserializedGuid == v.deserializedGuid)).ToList());
+            Helper.AppendAndReplace(ref burn.m_AppliableTo,
+                variants.Where(v => !burn.m_AppliableTo.Any(a => a.deserializedGuid == v.deserializedGuid)).ToList());
         }
 
         private static void CreateElementalEngineAdditions()
