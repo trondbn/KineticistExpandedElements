@@ -426,7 +426,7 @@ namespace KineticistElementsExpanded.ElementAether
 
             Helper.ForceOverwriteGuid("8cefb932c7dc485c9d7f4bb21036c924");
             var ability = earthFragmentation.Clone("FragmentationTelekineticBlastAbility");
-            infusion.m_Description = (infusion.Description + "\nAdditional associated blast: telekinetic.").CreateString();
+            infusion.m_Description = (infusion.Description + "\nAdditional associated blasts: telekinetic, force.").CreateString();
             ability.m_Description = infusion.m_Description;
             Helper.AppendAndReplace(ref prerequisite.m_Features, Tree.Telekinetic.BlastFeature);
             Tree.Fragmentation.Variants.Add(ability.ToRef());
@@ -791,8 +791,9 @@ namespace KineticistElementsExpanded.ElementAether
                 e: DamageEnergyType.Fire,
                 damageTypeOverride: Kineticist.Blast.RunActionDealDamage(out var _, "override", sword: true), blast_burn_cost: 2);
             var hook = CreateForceBlastVariant_hook();
+            var fragmentation = CreateForceBlastVariant_fragmentation();
             // Ability
-            CreateForceBlastAbility(standard, hook, extended, spindle, wall, blade);
+            CreateForceBlastAbility(standard, hook, extended, spindle, wall, fragmentation, blade);
             // Feature
             CreateForceBlastFeature();
 
@@ -982,6 +983,74 @@ namespace KineticistElementsExpanded.ElementAether
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Composite_Force.BaseAbility;
 
+            return ability;
+        }
+
+        // Fragmentation for Force Blast; no prerequisite change, since Force Blast requires Telekinetic Blast, which already qualifies
+        public static BlueprintAbility CreateForceBlastVariant_fragmentation()
+        {
+            var earthFragmentation = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>("d859e796f6177cf449679c677076c577"); // FragmentationEarthBlastAbility
+            if (earthFragmentation == null)
+                throw new InvalidOperationException("The Fragmentation Earth Blast variant is missing.");
+
+            var ability = earthFragmentation.Clone("FragmentationForceBlastAbility");
+
+            // Components are cloned shallowly, so rebuild the action tree instead of editing the Earth Blast's actions
+            var forceDamage = Helper.CreateContextActionDealForceDamage(null).DamageType;
+            var forceDice = Helper.CreateContextDiceValue(DiceType.D6, AbilityRankType.DamageDice, AbilityRankType.DamageBonus);
+            ContextActionDealDamage toForce(ContextActionDealDamage damage) => damage.Clone(d =>
+            {
+                d.DamageType = forceDamage;
+                d.Value = forceDice;
+            });
+
+            var runAction = ability.GetComponent<AbilityEffectRunAction>();
+            var conditional = ((Kingmaker.Designers.EventConditionActionSystem.Actions.Conditional)runAction.Actions.Actions.Single()).Clone();
+            var mainDamage = toForce((ContextActionDealDamage)conditional.IfTrue.Actions.Single());
+            var save = ((ContextActionSavingThrow)conditional.IfFalse.Actions.Single()).Clone();
+            var areaDamage = toForce((ContextActionDealDamage)save.Actions.Actions.Single());
+            save.Actions = Helper.CreateActionList(areaDamage);
+            conditional.IfTrue = Helper.CreateActionList(mainDamage);
+            conditional.IfFalse = Helper.CreateActionList(save);
+            runAction.Actions = Helper.CreateActionList(conditional);
+
+            var burnCost = Kineticist.Blast.BurnCost(null, infusion: 4, blast: 2);
+            burnCost.CachedDamageInfo.Add(new AbilityKineticist.DamageInfo { Value = mainDamage.Value, Type = mainDamage.DamageType, Half = false });
+            burnCost.CachedDamageInfo.Add(new AbilityKineticist.DamageInfo { Value = areaDamage.Value, Type = areaDamage.DamageType, Half = true });
+
+            var components = new List<BlueprintComponent>();
+            foreach (var component in ability.ComponentsArray)
+            {
+                switch (component)
+                {
+                    case ContextRankConfig rank when rank.m_Type == AbilityRankType.DamageDice:
+                        components.Add(Kineticist.Blast.RankConfigDice(twice: true));
+                        break;
+                    case ContextRankConfig rank when rank.m_Type == AbilityRankType.DamageBonus:
+                        components.Add(Kineticist.Blast.RankConfigBonus(half_bonus: true));
+                        break;
+                    case ContextCalculateAbilityParamsBasedOnClass:
+                        components.Add(Kineticist.Blast.DCForceDex());
+                        break;
+                    case AbilityKineticist:
+                        components.Add(burnCost);
+                        break;
+                    case AbilityDeliverProjectile projectile:
+                        projectile.m_Projectiles = new[] { Resource.Projectile.Disintegrate00.ToRef<BlueprintProjectileReference>() };
+                        components.Add(projectile);
+                        break;
+                    default:
+                        components.Add(component);
+                        break;
+                }
+            }
+            components.Add(Kineticist.Blast.SpellDescriptor(SpellDescriptor.Force));
+            ability.SetComponents(components.ToArray());
+
+            ability.SpellResistance = true;
+            ability.m_Description = Tree.Fragmentation.Feature.Get().m_Description; // already lists telekinetic and force
+            ability.m_Parent = Tree.Composite_Force.BaseAbility;
+            Tree.Fragmentation.Variants.Add(ability.ToRef());
             return ability;
         }
 
