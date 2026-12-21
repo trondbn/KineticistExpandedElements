@@ -599,7 +599,7 @@ namespace KineticistElementsExpanded.KineticLib
                     Kineticist.Blast.RankConfigBonus(half_bonus: !isPhysical),
                     Kineticist.Blast.CalculateSharedValue(),
                     Kineticist.Blast.DCForceDex(),
-                    Kineticist.Blast.BurnCost(actions, infusion: 1),
+                    Kineticist.Blast.BurnCost(actions, infusion: 1, blast: blast_burn_cost),
                     Kineticist.Blast.Projectile(projectileUID, isPhysical, AbilityProjectileType.Simple, 0, 5),
                     Kineticist.Blast.Sfx(AbilitySpawnFxTime.OnPrecastStart, Resource.Sfx.PreStart_Earth),
                     Kineticist.Blast.Sfx(AbilitySpawnFxTime.OnStart, Resource.Sfx.Start_Earth),

@@ -941,7 +941,7 @@ namespace KineticistElementsExpanded.ElementAether
                 (
                 Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, action),
                 Kineticist.Blast.DCForceDex(),
-                Kineticist.Blast.BurnCost(null, infusion: 1, blast: 2),
+                Kineticist.Blast.BurnCost(null, infusion: 3, blast: 2),
                 Kineticist.Blast.RequiredFeat(Kineticist.ref_infusion_wall),
                 Kineticist.Blast.SpellDescriptor(SpellDescriptor.Force),
                 Kineticist.Blast.Sfx(AbilitySpawnFxTime.OnPrecastStart, Resource.Sfx.PreStart_Earth),
