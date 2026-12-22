@@ -2013,6 +2013,7 @@ namespace KineticistElementsExpanded.ElementAether
                 LocalizationTool.GetString("Aether.SpellDeflection.Description"), icon, null);
             buff.Stacking = StackingType.Replace;
             buff.Flags(null, false, null, null);
+            buff.m_Flags |= BlueprintBuff.Flags.RemoveOnRest; // burn is only removed by resting
             buff.SetComponents
                 (
                 add_sr, value
@@ -2027,27 +2028,12 @@ namespace KineticistElementsExpanded.ElementAether
                 Helper.CreateAbilityAcceptBurnOnCast(0)
                 );
 
-            var duration_value = new ContextDurationValue
-            {
-                Rate = DurationRate.TenMinutes,
-                DiceType = DiceType.One,
-                DiceCountValue = Helper.CreateContextValue(0),
-                BonusValue = new ContextValue
-                {
-                    m_CustomProperty = property.ToRef(),
-                    Value = 1,
-                    ValueRank = AbilityRankType.Default,
-                    ValueShared = AbilitySharedValue.Damage,
-                    ValueType = ContextValueType.CasterCustomProperty
-                }
-            };
-
             var variant_prolonged = Helper.CreateBlueprintAbility("SpellDeflectionAbilityProlonged", LocalizationTool.GetString("Aether.SpellDeflection.Name.Extended"),
                 LocalizationTool.GetString("Aether.SpellDeflection.Description"), icon, AbilityType.SpellLike, UnitCommand.CommandType.Free, AbilityRange.Personal);
             variant_prolonged.SetComponents
                 (
                 Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, 
-                    buff.CreateContextActionApplyBuff(duration: 100, toCaster: true)),
+                    buff.CreateContextActionApplyBuff(duration: 0, toCaster: true, permanent: true)), // lasts until burn is removed (rest)
                 Helper.CreateAbilityAcceptBurnOnCast(1)
                 );
 

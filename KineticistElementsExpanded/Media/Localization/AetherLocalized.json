@@ -282,9 +282,9 @@
   {
     "Key": "Aether.SpellDeflection.Description",
     "ProcessTemplates": false,
-    "enGB": "You weave strands of aether around yourself in order to deflect magic. Until the beginning of your next turn, gain Spell Resistance equal to 10 + your kineticist level. As a free action, you can accept 1 point of burn to increase the duration to 10 minutes per kineticist level you possess.",
-    "ruRU": "Вы сплетаете нити эфира вокруг себя для отражения магии. Вы получаете Сопротивление заклинаниям равное 10 + ваш уровень кинетика до начала своего следующего хода. Вы можете принять 1 очко выгорания, чтобы увеличить длительность эффекта до 10 минут за уровень кинетика.",
-    "zhCN": "你在自己周围编织以太以转移魔法。直到你的下一回合开始，获得等于10 +你的操念使等级的法术抗性。你可以接受1点超载，增加持续时间到10分钟每你拥有的操念使等级。"
+    "enGB": "You weave strands of aether around yourself in order to deflect magic. Until the beginning of your next turn, gain Spell Resistance equal to 10 + your kineticist level. As a free action, you can accept 1 point of burn to make the effect last until that burn is removed.",
+    "ruRU": "Вы сплетаете нити эфира вокруг себя для отражения магии. Вы получаете Сопротивление заклинаниям равное 10 + ваш уровень кинетика до начала своего следующего хода. Вы можете принять 1 очко выгорания, чтобы эффект длился до тех пор, пока это выгорание не будет снято.",
+    "zhCN": "你在自己周围编织以太以转移魔法。直到你的下一回合开始，获得等于10 +你的操念使等级的法术抗性。你可以接受1点超载，使效果持续到该超载被移除为止。"
   },
   {
     "Key": "Aether.BonusWild.Name",
