@@ -533,7 +533,7 @@ namespace KineticistElementsExpanded.ElementWood
         }
         private static BlueprintAbility CreatePositiveBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -552,9 +552,7 @@ namespace KineticistElementsExpanded.ElementWood
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallPositiveBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description, icon, AbilityType.Special,
+            var ability = Helper.CreateBlueprintAbility("WallPositiveBlastAbility", null, null, icon, AbilityType.Special,
                 UnitCommand.CommandType.Standard, AbilityRange.Close, duration: null, savingThrow: null);
             ability.SetComponents
                 (
@@ -569,6 +567,8 @@ namespace KineticistElementsExpanded.ElementWood
             ability.SpellResistance = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Positive.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -757,7 +757,7 @@ namespace KineticistElementsExpanded.ElementWood
         }
         private static BlueprintAbility CreateWoodBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -780,9 +780,7 @@ namespace KineticistElementsExpanded.ElementWood
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallWoodBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description, icon, AbilityType.Special,
+            var ability = Helper.CreateBlueprintAbility("WallWoodBlastAbility", null, null, icon, AbilityType.Special,
                 UnitCommand.CommandType.Standard, AbilityRange.Close, duration: null, savingThrow: null);
             ability.SetComponents
                 (
@@ -796,6 +794,8 @@ namespace KineticistElementsExpanded.ElementWood
             ability.CanTargetPoint = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Wood.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -1101,7 +1101,7 @@ namespace KineticistElementsExpanded.ElementWood
         }
         private static BlueprintAbility CreateVerdantBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -1120,9 +1120,7 @@ namespace KineticistElementsExpanded.ElementWood
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallVerdantBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description, icon, AbilityType.Special,
+            var ability = Helper.CreateBlueprintAbility("WallVerdantBlastAbility", null, null, icon, AbilityType.Special,
                 UnitCommand.CommandType.Standard, AbilityRange.Close, duration: null, savingThrow: null);
             ability.SetComponents
                 (
@@ -1136,6 +1134,8 @@ namespace KineticistElementsExpanded.ElementWood
             ability.CanTargetPoint = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Composite_Verdant.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -1309,7 +1309,7 @@ namespace KineticistElementsExpanded.ElementWood
         }
         private static BlueprintAbility CreateAutumnBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -1332,9 +1332,7 @@ namespace KineticistElementsExpanded.ElementWood
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallAutumnBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description, icon, AbilityType.Special,
+            var ability = Helper.CreateBlueprintAbility("WallAutumnBlastAbility", null, null, icon, AbilityType.Special,
                 UnitCommand.CommandType.Standard, AbilityRange.Close, duration: null, savingThrow: null);
             ability.SetComponents
                 (
@@ -1348,6 +1346,8 @@ namespace KineticistElementsExpanded.ElementWood
             ability.CanTargetPoint = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Composite_Autumn.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -1519,7 +1519,7 @@ namespace KineticistElementsExpanded.ElementWood
         }
         private static BlueprintAbility CreateSpringBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -1542,9 +1542,7 @@ namespace KineticistElementsExpanded.ElementWood
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallSpringBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description, icon, AbilityType.Special,
+            var ability = Helper.CreateBlueprintAbility("WallSpringBlastAbility", null, null, icon, AbilityType.Special,
                 UnitCommand.CommandType.Standard, AbilityRange.Close, duration: null, savingThrow: null);
             ability.SetComponents
                 (
@@ -1558,6 +1556,8 @@ namespace KineticistElementsExpanded.ElementWood
             ability.CanTargetPoint = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Composite_Spring.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -1731,7 +1731,7 @@ namespace KineticistElementsExpanded.ElementWood
         }
         private static BlueprintAbility CreateSummerBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -1754,9 +1754,7 @@ namespace KineticistElementsExpanded.ElementWood
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallSummerBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description, icon, AbilityType.Special,
+            var ability = Helper.CreateBlueprintAbility("WallSummerBlastAbility", null, null, icon, AbilityType.Special,
                 UnitCommand.CommandType.Standard, AbilityRange.Close, duration: null, savingThrow: null);
             ability.SetComponents
                 (
@@ -1770,6 +1768,8 @@ namespace KineticistElementsExpanded.ElementWood
             ability.CanTargetPoint = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Composite_Summer.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -1944,7 +1944,7 @@ namespace KineticistElementsExpanded.ElementWood
         }
         private static BlueprintAbility CreateWinterBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -1967,9 +1967,7 @@ namespace KineticistElementsExpanded.ElementWood
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallWinterBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description, icon, AbilityType.Special,
+            var ability = Helper.CreateBlueprintAbility("WallWinterBlastAbility", null, null, icon, AbilityType.Special,
                 UnitCommand.CommandType.Standard, AbilityRange.Close, duration: null, savingThrow: null);
             ability.SetComponents
                 (
@@ -1983,6 +1981,8 @@ namespace KineticistElementsExpanded.ElementWood
             ability.CanTargetPoint = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Composite_Winter.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }

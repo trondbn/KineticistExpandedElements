@@ -16,6 +16,7 @@ using Kingmaker.RuleSystem;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.AreaEffects;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Abilities.Components.CasterCheckers;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
@@ -423,6 +424,23 @@ namespace KineticistElementsExpanded.KineticLib
                     comp.CachedDamageInfo.Add(new AbilityKineticist.DamageInfo() { Value = action.Value, Type = action.DamageType, Half = action.Half });
                 }
                 return comp;
+            }
+
+            /// <summary>
+            /// Makes a wall variant match the vanilla wall abilities: the Wall Infusion's own name and description, and a damage tooltip
+            /// computed from the wall's area effect (CachedDamageSource), whose rank configs hold the damage. Call after the components are set.
+            /// </summary>
+            public static void MatchVanillaWall(BlueprintAbility ability)
+            {
+                var wall = KineticistTree.Instance.Wall.Feature.Get();
+                ability.m_DisplayName = wall.m_DisplayName;
+                ability.m_Description = wall.m_Description;
+
+                var area = ability.GetComponent<AbilityEffectRunAction>().Actions.Actions.OfType<ContextActionSpawnAreaEffect>().First().AreaEffect;
+                var burn = ability.GetComponent<AbilityKineticist>();
+                burn.CachedDamageSource = area.ToReference<AnyBlueprintReference>();
+                foreach (var damage in area.GetComponent<AbilityAreaEffectRunAction>().UnitEnter.Actions.OfType<ContextActionDealDamage>())
+                    burn.CachedDamageInfo.Add(new AbilityKineticist.DamageInfo { Value = damage.Value, Type = damage.DamageType, Half = damage.Half, UseWeaponDamageModifiers = damage.UseWeaponDamageModifiers });
             }
 
             /// <summary>

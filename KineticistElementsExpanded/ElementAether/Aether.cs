@@ -546,7 +546,7 @@ namespace KineticistElementsExpanded.ElementAether
         }
         private static BlueprintAbility CreateTelekineticBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var duration = Helper.CreateContextDurationValue(
                     diceCount: new ContextValue
@@ -570,9 +570,7 @@ namespace KineticistElementsExpanded.ElementAether
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallTelekineticBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description,
+            var ability = Helper.CreateBlueprintAbility("WallTelekineticBlastAbility", null, null,
                 icon, AbilityType.Special, UnitCommand.CommandType.Standard, AbilityRange.Close).TargetPoint();
             ability.SetComponents
                 (
@@ -589,6 +587,8 @@ namespace KineticistElementsExpanded.ElementAether
             ability.m_TargetMapObjects = false;
             ability.ShouldTurnToTarget = true;
             ability.m_Parent = Tree.Telekinetic.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -914,7 +914,7 @@ namespace KineticistElementsExpanded.ElementAether
         }
         public static BlueprintAbility CreateForceBlastVariant_wall()
         {
-            UnityEngine.Sprite icon = Helper.StealIcon("c684335918896ce4ab13e96cec929796"); // WallInfusion
+            UnityEngine.Sprite icon = Helper.StealIcon("19309b5551a28d74288f4b6f7d8d838d"); // WallFireBlastAbility, the icon every vanilla wall ability uses
 
             var action = new ContextActionSpawnAreaEffect
             {
@@ -933,9 +933,7 @@ namespace KineticistElementsExpanded.ElementAether
                 OnUnit = false
             };
 
-            var ability = Helper.CreateBlueprintAbility("WallForceBlastAbility",
-                Tree.Wall.Feature.Get().m_DisplayName,
-                Tree.Wall.Feature.Get().m_Description,
+            var ability = Helper.CreateBlueprintAbility("WallForceBlastAbility", null, null,
                 icon, AbilityType.Special, UnitCommand.CommandType.Standard, AbilityRange.Close);
             ability.SetComponents
                 (
@@ -951,6 +949,8 @@ namespace KineticistElementsExpanded.ElementAether
             ability.SpellResistance = true;
             ability.AvailableMetamagic = Metamagic.Empower | Metamagic.Maximize | Metamagic.Quicken | Metamagic.Heighten;
             ability.m_Parent = Tree.Composite_Force.BaseAbility;
+
+            Kineticist.Blast.MatchVanillaWall(ability);
 
             return ability;
         }
@@ -2013,10 +2013,21 @@ namespace KineticistElementsExpanded.ElementAether
                 LocalizationTool.GetString("Aether.SpellDeflection.Description"), icon, null);
             buff.Stacking = StackingType.Replace;
             buff.Flags(null, false, null, null);
-            buff.m_Flags |= BlueprintBuff.Flags.RemoveOnRest; // burn is only removed by resting
             buff.SetComponents
                 (
                 add_sr, value
+                );
+
+            // separate buff so the 1-round version can't replace it
+            var buff_prolonged = Helper.CreateBlueprintBuff("SpellDeflectionBuffProlonged", LocalizationTool.GetString("Aether.SpellDeflection.Name.Extended"),
+                LocalizationTool.GetString("Aether.SpellDeflection.Description"), icon, null);
+            buff_prolonged.Stacking = StackingType.Replace;
+            buff_prolonged.Flags(null, false, null, null);
+            buff_prolonged.m_Flags |= BlueprintBuff.Flags.RemoveOnRest; // burn is only removed by resting
+            buff_prolonged.SetComponents
+                (
+                new AddSpellResistance { Value = add_sr.Value },
+                new ContextCalculateSharedValue { ValueType = value.ValueType, Modifier = value.Modifier, Value = value.Value }
                 );
 
             var variant_instant = Helper.CreateBlueprintAbility("SpellDeflectionAbilityInstant", LocalizationTool.GetString("Aether.SpellDeflection.Name"),
@@ -2033,8 +2044,9 @@ namespace KineticistElementsExpanded.ElementAether
             variant_prolonged.SetComponents
                 (
                 Helper.CreateAbilityEffectRunAction(SavingThrowType.Unknown, 
-                    buff.CreateContextActionApplyBuff(duration: 0, toCaster: true, permanent: true)), // lasts until burn is removed (rest)
-                Helper.CreateAbilityAcceptBurnOnCast(1)
+                    buff_prolonged.CreateContextActionApplyBuff(duration: 0, toCaster: true, permanent: true)), // lasts until burn is removed (rest)
+                Helper.CreateAbilityAcceptBurnOnCast(1),
+                new Kingmaker.UnitLogic.Abilities.Components.CasterCheckers.AbilityCasterHasNoFacts { m_Facts = [buff_prolonged.ToRef2()] } // castable once until burn is removed
                 );
 
             var ability = Helper.CreateBlueprintAbility("SpellDeflectionAbility", LocalizationTool.GetString("Aether.SpellDeflection.Name"),
